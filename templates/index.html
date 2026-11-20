@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <title>🎵 Chatbot Song Recommender 🎶</title>
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+ <style>
+ body {
+ margin: 0;
+ font-family: Arial, sans-serif;
+ background: #eef1f3;
+ }
+
+ .container {
+ width: 95%;
+ max-width: 500px;
+ margin: 10px auto;
+ background: rgb(209, 156, 189);
+ padding: 15px;
+ border-radius: 12px;
+ }
+
+ h1 {
+ text-align: center;
+ font-size: 28px;
+ color: white;
+ background: linear-gradient(90deg, #6b0e57, #3b042f);
+ padding: 15px;
+ border-radius: 15px;
+ margin: 10px auto 20px;
+ }
+
+ #chatBox {
+ height: 60vh;
+ overflow-y: auto;
+ background: rgba(255,255,255,0.45);
+ border-radius: 20px;
+ padding: 18px;
+ font-size: 17px;
+ }
+
+ .inputArea {
+ display: flex;
+ gap: 8px;
+ margin-top: 12px;
+ }
+
+ input {
+ flex: 1;
+ padding: 14px;
+ border-radius: 8px;
+ border: none;
+ font-size: 16px;
+ min-width: 0;
+ }
+
+ button {
+ width: 90px;
+ background: #690d69;
+ color: white;
+ border: 2px solid #d6e1cd;
+ border-radius: 8px;
+ cursor: pointer;
+ font-size: 15px;
+ }
+
+ .song {
+ border: 2px solid #e9dfe7;
+ padding: 12px;
+ margin-top: 10px;
+ border-radius: 8px;
+ background: rgba(255,255,255,0.25);
+ }
+
+ img {
+ width: 85px;
+ height: 85px;
+ border-radius: 6px;
+ }
+
+ @media (max-width: 500px) {
+ .container {
+ width: 96%;
+ margin: 6px auto;
+ padding: 10px;
+ }
+
+ h1 {
+ font-size: 24px;
+ padding: 14px;
+ }
+
+ #chatBox {
+ height: 68vh;
+ padding: 15px;
+ }
+
+ input {
+ font-size: 15px;
+ padding: 13px;
+ }
+
+ button {
+ width: 85px;
+ font-size: 14px;
+ }
+ }
+ </style>
+</head>
+
+<body>
+<div class="container">
+ <h1>🎵 Chatbot Song Recommender 🎶</h1>
+
+ <div id="chatBox"></div>
+
+ <div class="inputArea">
+ <input type="text" id="message" placeholder="Type: happy songs, Arijit Singh">
+ <button id="sendBtn" onclick="sendMessage()">Send ➤</button>
+ </div>
+</div>
+
+<script>
+document.getElementById("message").addEventListener("keydown", function(event) {
+ if (event.key === "Enter") {
+ event.preventDefault();
+ sendMessage();
+ }
+});
+
+function sendMessage() {
+ let input = document.getElementById("message");
+ let message = input.value.trim();
+ let chatBox = document.getElementById("chatBox");
+
+ if (message === "") {
+ alert("Please enter a message");
+ return;
+ }
+
+ chatBox.innerHTML += `<p><b>👤 You:</b> ${message}</p>`;
+
+ fetch("/chat", {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json"
+ },
+ body: JSON.stringify({
+ message: message
+ })
+ })
+ .then(response => response.json())
+ .then(data => {
+ chatBox.innerHTML += `<p><b>🤖 Bot:</b> ${data.text}</p>`;
+
+ if (data.songs) {
+ data.songs.forEach(song => {
+ chatBox.innerHTML += `
+ <div class="song">
+ <img src="${song.artwork}">
+ <p><b>${song.name}</b></p>
+ <p>Artist: ${song.artist}</p>
+ <p>Album: ${song.album}</p>
+ <a href="${song.url}" target="_blank">Listen</a>
+ </div>
+ `;
+ });
+ }
+
+ input.value = "";
+ chatBox.scrollTop = chatBox.scrollHeight;
+ })
+ .catch(error => {
+ console.log(error);
+ chatBox.innerHTML += "<p><b>🤖 Bot:</b> Something went wrong.</p>";
+ });
+}
+</script>
+</body>
+</html>
